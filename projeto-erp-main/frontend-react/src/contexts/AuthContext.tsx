@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { api } from '../api/client';
 
@@ -45,7 +44,6 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  // Ref para evitar double-redirect em modo StrictMode
   const pendingRedirect = useRef(false);
 
   useEffect(() => {
@@ -56,7 +54,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const su = session.user;
         const metaRole = su.user_metadata?.role as Role | undefined;
 
-        // Seta estado provisório imediatamente (evita tela em branco)
         setUser({
           id: su.id,
           name: (su.user_metadata?.name as string) || su.email?.split('@')[0] || 'Usuário',
@@ -67,12 +64,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         setLoading(false);
 
-        // Valida o usuário no backend (checa status pendente/bloqueado)
         try {
           const userData = await api.get<User>('/auth/me');
           setUser(userData);
 
-          // Se o backend retornou status pendente, força logout e redireciona
           if (userData.status === 'pendente') {
             await supabase.auth.signOut();
             setUser(null);
@@ -82,7 +77,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
           }
         } catch (err: unknown) {
-          // Backend retornou 403 com código conta_pendente ou conta_bloqueada
           const error = err as { status?: number; code?: string; message?: string };
 
           if (error?.status === 403) {
@@ -92,15 +86,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (!pendingRedirect.current) {
               pendingRedirect.current = true;
               if (error?.code === 'conta_bloqueada') {
-                // Redireciona para login com mensagem de bloqueio
                 window.location.href = '/login?erro=bloqueado';
               } else {
-                // conta_pendente ou qualquer outro 403
                 window.location.href = '/aguardando-aprovacao';
               }
             }
           }
-          // Qualquer outro erro (rede, 500): mantém estado provisório do Supabase
         }
       } else {
         pendingRedirect.current = false;
@@ -118,8 +109,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     password: string,
     remember = true,
   ): Promise<{ success: boolean; error?: string }> {
-    // A flag precisa ser definida ANTES do signIn, pois o Supabase
-    // já escreve o token no storage durante a própria chamada de login.
     if (!remember) {
       sessionStorage.setItem('vtx_no_persist', '1');
     } else {
@@ -135,9 +124,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, error: 'credenciais_invalidas' };
     }
 
-    // O onAuthStateChange acima cuida do redirecionamento para /aguardando-aprovacao
-    // se o usuário estiver pendente. Aqui retornamos success: true e deixamos o
-    // fluxo normal seguir — se for pendente, o redirect vai acontecer automaticamente.
     return { success: true };
   }
 
