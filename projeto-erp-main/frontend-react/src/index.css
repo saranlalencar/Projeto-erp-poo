@@ -1,0 +1,66 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  cursor: default;
+}
+
+/* Problema 1: cursor correto por tipo de elemento */
+div, span, p, h1, h2, h3, h4, h5, td, th, li, label, section, article, aside, header, footer {
+  cursor: default;
+}
+
+input, textarea {
+  cursor: text;
+}
+
+select {
+  cursor: pointer;
+}
+
+button, a, [role="button"] {
+  cursor: pointer;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+@keyframes vtx-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+.vtx-page {
+  animation: vtx-fade-in 0.22s ease-out backwards;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes vtx-highlight {
+  0%, 30% { filter: brightness(0.86) saturate(0.25); }
+  100%     { filter: brightness(1) saturate(1); }
+}
+
+.vtx-row-highlight,
+.vtx-card-highlight {
+  animation: vtx-highlight 2.5s ease-out;
+}

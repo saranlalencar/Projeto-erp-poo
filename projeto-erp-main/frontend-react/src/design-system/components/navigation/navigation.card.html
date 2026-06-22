@@ -1,0 +1,50 @@
+<!-- @dsCard group="Components" viewport="700x440" name="Navigation" subtitle="Sidebar rail + Topbar app shell" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../styles.css" />
+<style>
+  body { margin: 0; padding: 22px; background: var(--bg-page); font-family: var(--font-sans); }
+  .shell { display: flex; height: 396px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-default); box-shadow: var(--shadow-sm); }
+  .main { flex: 1; display: flex; flex-direction: column; background: var(--bg-page); }
+  .body { padding: var(--space-6); color: var(--text-muted); font-size: var(--text-sm); }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="../../_ds_bundle.js?v=1"></script>
+  <script type="text/babel">
+    const { Sidebar, SidebarItem, Topbar, IconButton, Avatar, Button, Icon } = window.VORTEXERPDesignSystem_6c8a4b;
+    const items = [
+      ['dashboard','Dashboard'],['users','Clientes'],['package','Estoque'],['cart','Vendas'],['wallet','Financeiro'],['shield','Usuários'],
+    ];
+    function Demo() {
+      const [active, setActive] = React.useState('Estoque');
+      return (
+        <div className="shell">
+          <Sidebar brand="VORTEX" footer={
+            <Button variant="ghost" fullWidth leadingIcon={<Icon name="logout" size={16}/>} style={{color:'#fca5a5', justifyContent:'flex-start'}}>Sair</Button>
+          }>
+            {items.map(([ic,lbl]) => (
+              <SidebarItem key={lbl} icon={<Icon name={ic} size={18}/>} label={lbl} active={active===lbl} onClick={()=>setActive(lbl)} />
+            ))}
+          </Sidebar>
+          <div className="main">
+            <Topbar breadcrumb="Cadastros" title={active} actions={<>
+              <IconButton icon={<Icon name="bell" size={18}/>} label="Notificações" />
+              <IconButton icon={<Icon name="settings" size={18}/>} label="Configurações" />
+              <Avatar name="Ana Paula" size="sm" />
+            </>} />
+            <div className="body">Conteúdo da página — clique nos itens da sidebar.</div>
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+</body>
+</html>

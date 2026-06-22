@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Usuários do sistema (autenticação) ─────────────────────
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  password      String
+  role          String    @default("user")   // admin | manager | user
+  status        String    @default("ativo")  // ativo | bloqueado
+  avatar        String?
+  telefone      String?
+  loginAttempts Int       @default(0)
+  lockedUntil   DateTime?
+  emailVerified          Boolean   @default(false)
+  emailVerificationCode  String?
+  emailVerificationExpiry DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  passwordResetCodes PasswordResetCode[]
+  vendas Venda[]
+}
+
+model PasswordResetCode {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ── Funcionários ────────────────────────────────────────────
+model Funcionario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  cargo     String                              // vendedor | financeiro | estoquista | gerente
+  salario   Float    @default(0)
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  vendas Venda[]
+}
+
+// ── Clientes ────────────────────────────────────────────────
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  telefone  String?
+  cpfCnpj   String?
+  createdAt DateTime @default(now())
+
+  vendas Venda[]
+}
+
+// ── Produtos / Estoque ──────────────────────────────────────
+model Produto {
+  id         Int      @id @default(autoincrement())
+  nome       String
+  preco      Float
+  quantidade Int      @default(0)
+  categoria  String?
+  createdAt  DateTime @default(now())
+
+  itensVenda ItemVenda[]
+}
+
+// ── Vendas / Pedidos ────────────────────────────────────────
+model Venda {
+  id            Int      @id @default(autoincrement())
+  clienteId     Int
+  funcionarioId Int?
+  userId        String?
+  status        String   @default("aberto")
+  total         Float    @default(0)
+  createdAt     DateTime @default(now())
+
+  cliente     Cliente      @relation(fields: [clienteId], references: [id])
+  funcionario Funcionario? @relation(fields: [funcionarioId], references: [id])
+  user        User?        @relation(fields: [userId], references: [id])
+  itens       ItemVenda[]
+}
+
+// ── Itens da Venda (Venda ↔ Produto N:N) ───────────────────
+model ItemVenda {
+  id         Int   @id @default(autoincrement())
+  vendaId    Int
+  produtoId  Int
+  quantidade Int
+  precoUnit  Float
+
+  venda   Venda   @relation(fields: [vendaId], references: [id], onDelete: Cascade)
+  produto Produto @relation(fields: [produtoId], references: [id])
+}
+
+// ── Financeiro ──────────────────────────────────────────────
+model ContaFinanceira {
+  id        Int      @id @default(autoincrement())
+  tipo      String                              // receita | despesa
+  descricao String
+  valor     Float
+  pago      Boolean  @default(false)
+  vencimento DateTime?
+  createdAt DateTime @default(now())
+}

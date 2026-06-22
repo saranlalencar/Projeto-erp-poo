@@ -1,0 +1,64 @@
+<!-- @dsCard group="Components" viewport="700x560" name="Data Display" subtitle="StatCard, Badge, Card & Table" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../styles.css" />
+<style>
+  body { margin: 0; padding: 26px; background: var(--bg-page); font-family: var(--font-sans); }
+  .lbl { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin: 0 0 12px; }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 26px; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="../../_ds_bundle.js?v=1"></script>
+  <script type="text/babel">
+    const { StatCard, Badge, Card, CardHeader, Table, Icon } = window.VORTEXERPDesignSystem_6c8a4b;
+    const rows = [
+      { id: 1, desc: 'Mouse Logitech MX', cat: 'Periféricos', preco: 'R$ 349,90', status: <Badge tone="success">Normal</Badge> },
+      { id: 2, desc: 'Cadeira Ergonômica', cat: 'Mobiliário', preco: 'R$ 1.299,00', status: <Badge tone="warning">Baixo</Badge> },
+      { id: 3, desc: 'Monitor 27" 4K', cat: 'Informática', preco: 'R$ 2.150,00', status: <Badge tone="danger">Sem estoque</Badge> },
+    ];
+    function Demo() {
+      return (
+        <div>
+          <div className="lbl">STATCARD</div>
+          <div className="stats">
+            <StatCard icon={<Icon name="users" size={24} />} value="248" label="Clientes" tone="primary" delta="+12%" />
+            <StatCard icon={<Icon name="wallet" size={24} />} value="R$ 84,2k" label="Receita" tone="success" />
+          </div>
+          <div className="lbl">BADGES</div>
+          <div className="badges">
+            <Badge tone="neutral">Rascunho</Badge>
+            <Badge tone="primary" dot>Aberto</Badge>
+            <Badge tone="success">Pago</Badge>
+            <Badge tone="warning">Pendente</Badge>
+            <Badge tone="danger">Cancelado</Badge>
+          </div>
+          <div className="lbl">CARD + TABLE</div>
+          <Card padding="0">
+            <div style={{ padding: '16px 20px' }}>
+              <CardHeader title="Estoque" subtitle="3 produtos" actions={null} />
+            </div>
+            <Table
+              columns={[
+                { key: 'desc', header: 'Produto', render: r => <strong style={{color:'var(--text-strong)'}}>{r.desc}</strong> },
+                { key: 'cat', header: 'Categoria' },
+                { key: 'preco', header: 'Preço', align: 'right' },
+                { key: 'status', header: 'Status' },
+              ]}
+              data={rows}
+            />
+          </Card>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+</body>
+</html>
